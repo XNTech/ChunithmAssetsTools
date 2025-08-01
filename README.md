@@ -18,10 +18,10 @@ Patch the Modified DDS Image into the Original .afb or .svo file(s).
 
 将修改后的DDS图像重新修补进.afb或.svo文件中
 
-
+---
 如果你有更好的想法或可以实现对其他资源文件（如.srd）的自动化修改，欢迎提交PR
 
 If you have idea to modify other files(such as .srd file), PRs are welcome.
 
-
+---
 Note: This program only support Chinese(Simplified) now, If you want to translate it, please fork it, all of the output messages are in the `Console.Write` and `Console.WriteLine`
