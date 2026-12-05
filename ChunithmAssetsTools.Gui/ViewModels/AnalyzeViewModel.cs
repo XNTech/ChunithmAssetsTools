@@ -13,6 +13,7 @@ public partial class AnalyzeViewModel : PageViewModelBase
     private readonly DdsAnalysisService _service = new();
     private CancellationTokenSource? _cancellation;
     private string? _lastCsvPath;
+    private bool _isRefreshingFilter;
 
     public AnalyzeViewModel(DialogService dialogs)
     {
@@ -330,6 +331,13 @@ public partial class AnalyzeViewModel : PageViewModelBase
 
     partial void OnSelectedRowChanged(AnalysisRowItem? value)
     {
+        if (_isRefreshingFilter)
+        {
+            // The list box drops and restores its selection while the filtered
+            // collection is rebuilt; the preview is handled once the filter is applied.
+            return;
+        }
+
         if (value is null)
         {
             Preview.Reset("选择分析结果中的文件以预览");
@@ -359,15 +367,32 @@ public partial class AnalyzeViewModel : PageViewModelBase
 
     private void RefreshFilter()
     {
+        var previous = SelectedRow;
         var filter = FilterText.Trim();
-        FilteredRows.Clear();
+        var keepsSelection = false;
 
-        foreach (var row in AllRows)
+        _isRefreshingFilter = true;
+        try
         {
-            if (string.IsNullOrEmpty(filter) || row.SearchText.Contains(filter, StringComparison.OrdinalIgnoreCase))
+            FilteredRows.Clear();
+
+            foreach (var row in AllRows)
             {
-                FilteredRows.Add(row);
+                if (string.IsNullOrEmpty(filter) || row.SearchText.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                {
+                    FilteredRows.Add(row);
+                }
             }
+
+            keepsSelection = previous is not null && FilteredRows.Contains(previous);
+            if (keepsSelection)
+            {
+                SelectedRow = previous;
+            }
+        }
+        finally
+        {
+            _isRefreshingFilter = false;
         }
 
         CountText = $"显示 {FilteredRows.Count} / {AllRows.Count}";
@@ -376,5 +401,12 @@ public partial class AnalyzeViewModel : PageViewModelBase
             ? "选择包含 .dds 文件的文件夹开始分析"
             : "没有符合筛选条件的文件";
         OnPropertyChanged(nameof(CanExport));
+
+        // The selected row was filtered out: drop the selection and its preview.
+        if (previous is not null && !keepsSelection)
+        {
+            SelectedRow = null;
+            Preview.Reset("选择分析结果中的文件以预览");
+        }
     }
 }

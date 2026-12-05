@@ -66,7 +66,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public string ThemeToggleText => IsDarkTheme ? "切换到浅色主题" : "切换到深色主题";
 
-    public Avalonia.Media.Geometry ThemeIcon => IsDarkTheme ? AppIcons.Moon : AppIcons.Sun;
+    /// <summary>Icon of the theme the toggle switches to, matching <see cref="ThemeToggleText"/>.</summary>
+    public Avalonia.Media.Geometry ThemeIcon => IsDarkTheme ? AppIcons.Sun : AppIcons.Moon;
 
     public Task HandleDropAsync(IReadOnlyList<string> paths) => CurrentPage.HandleDropAsync(paths);
 

@@ -38,8 +38,28 @@
                     <SolidColorBrush x:Key="DangerSoftBrush" Color="#351A1E" />
                     <SolidColorBrush x:Key="InputBackgroundBrush" Color="#10151E" />
                     <SolidColorBrush x:Key="PreviewBackgroundBrush" Color="#0B0F15" />
+                    <DrawingBrush x:Key="CheckerboardBrush" TileMode="Tile" DestinationRect="0,0,16,16" SourceRect="0,0,16,16">
+                        <DrawingBrush.Drawing>
+                            <DrawingGroup>
+                                <GeometryDrawing Brush="#14FFFFFF" Geometry="M0,0 H8 V8 H0 Z" />
+                                <GeometryDrawing Brush="#14FFFFFF" Geometry="M8,8 H16 V16 H8 Z" />
+                            </DrawingGroup>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
                     <SolidColorBrush x:Key="LogBackgroundBrush" Color="#10151E" />
                     <SolidColorBrush x:Key="OverlayBrush" Color="#B30A0E14" />
+                </ResourceDictionary>
+                <!-- FluentTheme resolves the accent of its "Default" dictionary with the
+                     Default variant, so without this entry built-in controls such as
+                     CheckBox fall back to the platform accent in the light theme. -->
+                <ResourceDictionary x:Key="Default">
+                    <Color x:Key="SystemAccentColor">#0A84C8</Color>
+                    <Color x:Key="SystemAccentColorLight1">#2B9BD9</Color>
+                    <Color x:Key="SystemAccentColorLight2">#5DB4E5</Color>
+                    <Color x:Key="SystemAccentColorLight3">#8FCDF0</Color>
+                    <Color x:Key="SystemAccentColorDark1">#08699E</Color>
+                    <Color x:Key="SystemAccentColorDark2">#064E76</Color>
+                    <Color x:Key="SystemAccentColorDark3">#03354F</Color>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
                     <Color x:Key="SystemAccentColor">#0A84C8</Color>
@@ -71,6 +91,14 @@
                     <SolidColorBrush x:Key="DangerSoftBrush" Color="#FBE4E4" />
                     <SolidColorBrush x:Key="InputBackgroundBrush" Color="#F7FAFD" />
                     <SolidColorBrush x:Key="PreviewBackgroundBrush" Color="#EEF3F9" />
+                    <DrawingBrush x:Key="CheckerboardBrush" TileMode="Tile" DestinationRect="0,0,16,16" SourceRect="0,0,16,16">
+                        <DrawingBrush.Drawing>
+                            <DrawingGroup>
+                                <GeometryDrawing Brush="#10000000" Geometry="M0,0 H8 V8 H0 Z" />
+                                <GeometryDrawing Brush="#10000000" Geometry="M8,8 H16 V16 H8 Z" />
+                            </DrawingGroup>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
                     <SolidColorBrush x:Key="LogBackgroundBrush" Color="#F7FAFD" />
                     <SolidColorBrush x:Key="OverlayBrush" Color="#B3F3F6FA" />
                 </ResourceDictionary>

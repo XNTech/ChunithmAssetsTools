@@ -22,6 +22,9 @@
                     CornerRadius="8"
                     ClipToBounds="True">
                 <Grid>
+                    <!-- Checkerboard behind the texture so transparent texels stay readable. -->
+                    <Border Background="{DynamicResource CheckerboardBrush}" IsVisible="{Binding HasImage}" />
+
                     <Image Source="{Binding Image}"
                            IsVisible="{Binding HasImage}"
                            Stretch="Uniform"

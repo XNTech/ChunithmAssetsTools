@@ -5,14 +5,20 @@
              xmlns:controls="using:ChunithmAssetsTools.Gui.Views.Controls"
              x:Class="ChunithmAssetsTools.Gui.Views.AnalyzeView"
              x:DataType="vm:AnalyzeViewModel">
-    <Grid ColumnDefinitions="*,16,372">
+    <Grid ColumnDefinitions="*,16,348">
         <!-- Left column -->
         <Grid RowDefinitions="Auto,Auto,*,Auto">
             <Border Classes="card">
                 <StackPanel Spacing="9">
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Spacing="2">
-                            <TextBlock Text="扫描文件夹" Classes="h3" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Width="16"
+                                          Height="16"
+                                          Data="{StaticResource IconFolder}"
+                                          Foreground="{DynamicResource AccentBrush}" />
+                                <TextBlock Text="扫描文件夹" Classes="h3" VerticalAlignment="Center" />
+                            </StackPanel>
                             <TextBlock Text="递归查找 .dds 文件并解析编码信息"
                                        Classes="caption" />
                         </StackPanel>
@@ -87,9 +93,15 @@
             </Grid>
 
             <Border Grid.Row="2" Classes="card" Margin="0,12,0,12">
-                <Grid RowDefinitions="Auto,Auto,*">
+                <Grid RowDefinitions="Auto,Auto,Auto,*">
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
-                        <TextBlock Text="分析结果" Classes="h3" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <PathIcon Width="16"
+                                      Height="16"
+                                      Data="{StaticResource IconAnalyze}"
+                                      Foreground="{DynamicResource AccentBrush}" />
+                            <TextBlock Text="分析结果" Classes="h3" VerticalAlignment="Center" />
+                        </StackPanel>
                         <TextBlock Grid.Column="1"
                                    Text="{Binding SummaryText}"
                                    Classes="caption"
@@ -122,14 +134,28 @@
                                 IsEnabled="{Binding HasCsv}" />
                     </Grid>
 
-                    <Grid Grid.Row="2" Margin="0,8,0,0">
+                    <Grid Grid.Row="2"
+                          Classes="tableHeader"
+                          ColumnDefinitions="2*,1.2*,76,44,70"
+                          ColumnSpacing="10"
+                          IsVisible="{Binding !IsListEmpty}">
+                        <TextBlock Text="路径" Classes="th" />
+                        <TextBlock Grid.Column="1" Text="编码" Classes="th" />
+                        <TextBlock Grid.Column="2" Text="分辨率" Classes="th" />
+                        <TextBlock Grid.Column="3" Text="Mip" Classes="th" TextAlignment="Right" />
+                        <TextBlock Grid.Column="4" Text="大小" Classes="th" TextAlignment="Right" />
+                    </Grid>
+
+                    <Grid Grid.Row="3">
                         <ListBox ItemsSource="{Binding FilteredRows}"
                                  SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
                                  Classes="files"
                                  Background="Transparent">
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="models:AnalysisRowItem">
-                                    <Grid ColumnDefinitions="*,150,76,48,70" ColumnSpacing="10">
+                                    <Grid ColumnDefinitions="2*,1.2*,76,44,70"
+                                          ColumnSpacing="10"
+                                          ToolTip.Tip="{Binding FullPath}">
                                         <TextBlock Text="{Binding RelativePath}"
                                                    FontSize="11.5"
                                                    TextTrimming="CharacterEllipsis"
@@ -163,11 +189,15 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
 
-                        <TextBlock IsVisible="{Binding IsListEmpty}"
-                                   Text="{Binding EmptyMessage}"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   Classes="caption" />
+                        <StackPanel IsVisible="{Binding IsListEmpty}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Spacing="8">
+                            <PathIcon Classes="empty" Data="{StaticResource IconSearch}" />
+                            <TextBlock Text="{Binding EmptyMessage}"
+                                       HorizontalAlignment="Center"
+                                       Classes="caption" />
+                        </StackPanel>
                     </Grid>
                 </Grid>
             </Border>

@@ -390,6 +390,7 @@ public partial class PatchViewModel : PageViewModelBase
     {
         OnPropertyChanged(nameof(CanLoad));
         OnPropertyChanged(nameof(CanOpenSourceFolder));
+        OnPropertyChanged(nameof(CanRestore));
     }
 
     partial void OnModifiedDdsPathChanged(string value)
