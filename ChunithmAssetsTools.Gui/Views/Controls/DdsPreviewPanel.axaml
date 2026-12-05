@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChunithmAssetsTools.Gui.ViewModels"
+             x:Class="ChunithmAssetsTools.Gui.Views.Controls.DdsPreviewPanel"
+             x:DataType="vm:DdsPreviewViewModel">
+    <Border Classes="card" Padding="14">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Width="16" Height="16" Data="{StaticResource IconImage}" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="纹理预览" Classes="h3" VerticalAlignment="Center" />
+                </StackPanel>
+                <Border Grid.Column="1" Classes="accentPill" Padding="8,2" IsVisible="{Binding HasImage}">
+                    <TextBlock Text="已解码" Classes="accent" FontSize="10" FontWeight="SemiBold" />
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="1"
+                    Margin="0,12,0,0"
+                    MinHeight="210"
+                    Background="{DynamicResource PreviewBackgroundBrush}"
+                    CornerRadius="8"
+                    ClipToBounds="True">
+                <Grid>
+                    <Image Source="{Binding Image}"
+                           IsVisible="{Binding HasImage}"
+                           Stretch="Uniform"
+                           Margin="10" />
+
+                    <StackPanel IsVisible="{Binding !HasImage}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="10"
+                                Margin="20">
+                        <PathIcon Width="42"
+                                  Height="42"
+                                  Data="{StaticResource IconImage}"
+                                  Foreground="{DynamicResource TextMutedBrush}"
+                                  HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding Message}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   Classes="muted"
+                                   FontSize="12"
+                                   MaxWidth="260" />
+                        <TextBlock Text="支持 BC1–BC5 与常见未压缩格式"
+                                   Classes="caption"
+                                   TextAlignment="Center" />
+                    </StackPanel>
+
+                    <Border IsVisible="{Binding IsLoading}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="8"
+                            Background="{DynamicResource CardBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="8,4">
+                        <TextBlock Text="解码中..." FontSize="10" Classes="muted" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="2"
+                  Margin="0,12,0,0"
+                  ColumnDefinitions="52,*"
+                  RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                  RowSpacing="4">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="文件" Classes="label" />
+                <TextBlock Grid.Row="0"
+                           Grid.Column="1"
+                           Text="{Binding SourceName}"
+                           FontSize="12"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding FullPath}" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="格式" Classes="label" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Format}" FontSize="12" Classes="accent" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="分辨率" Classes="label" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Resolution}" FontSize="12" />
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Mipmap" Classes="label" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Mipmaps}" FontSize="12" />
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="大小" Classes="label" />
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding FileSize}" FontSize="12" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

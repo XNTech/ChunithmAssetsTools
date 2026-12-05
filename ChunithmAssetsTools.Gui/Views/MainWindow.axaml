@@ -1,0 +1,161 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ChunithmAssetsTools.Gui.ViewModels"
+        xmlns:models="using:ChunithmAssetsTools.Gui.Models"
+        x:Class="ChunithmAssetsTools.Gui.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Chunithm Assets Tools"
+        Icon="/Assets/app.ico"
+        Width="1280"
+        Height="820"
+        MinWidth="1180"
+        MinHeight="760"
+        Background="{DynamicResource AppBackgroundBrush}"
+        DragDrop.AllowDrop="True">
+
+    <Grid ColumnDefinitions="244,*" RowDefinitions="Auto,*,Auto">
+        <!-- Sidebar -->
+        <Border Grid.Column="0"
+                Grid.RowSpan="3"
+                Background="{DynamicResource SidebarBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,1,0">
+            <Grid Margin="16,22,16,16" RowDefinitions="Auto,*,Auto">
+                <StackPanel Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="11">
+                        <Border Width="42"
+                                Height="42"
+                                CornerRadius="12"
+                                Background="{DynamicResource AccentSoftBrush}">
+                            <Image Source="/Assets/logo.png" Width="34" Height="34" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" Spacing="1">
+                            <TextBlock Text="Chunithm" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="Assets Tools" FontSize="12" Classes="muted" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="AFB / SVO 资源工具箱" Classes="caption" />
+                        <TextBlock Text="提取 · 修补 · 分析" FontSize="11" Classes="faint" />
+                    </StackPanel>
+                </StackPanel>
+
+                <ListBox Grid.Row="1"
+                         Classes="nav"
+                         Margin="0,26,0,0"
+                         ItemsSource="{Binding Navigation}"
+                         SelectedItem="{Binding SelectedNavigation, Mode=TwoWay}"
+                         VerticalAlignment="Top">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:NavigationItem">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <PathIcon Width="18" Height="18" Data="{Binding Icon}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Title}" FontSize="14" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel Grid.Row="2" Spacing="10">
+                    <Border Background="{DynamicResource CardBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="9"
+                            Padding="11,9">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="拖放支持" FontSize="11" Classes="muted" />
+                            <TextBlock Text="把 .afb / .svo 拖到窗口即可添加" FontSize="11" Classes="faint" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Button Classes="ghost"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Command="{Binding ToggleThemeCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <PathIcon Width="16" Height="16" Data="{Binding ThemeIcon}" />
+                            <TextBlock Text="{Binding ThemeToggleText}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock Text="{Binding VersionText}" Classes="caption" Margin="4,0,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Page header -->
+        <Border Grid.Column="1" Grid.Row="0" Padding="28,20,28,10">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="{Binding CurrentPage.Title}" Classes="h1" />
+                    <TextBlock Text="{Binding CurrentPage.Subtitle}" Classes="muted" FontSize="12" />
+                </StackPanel>
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            VerticalAlignment="Center">
+                    <Border Classes="pill">
+                        <TextBlock Text="AFB / SVO" FontSize="11" Classes="muted" />
+                    </Border>
+                    <Border Classes="accentPill">
+                        <TextBlock Text="DDS" FontSize="11" Classes="accent" FontWeight="SemiBold" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Current page -->
+        <ContentControl Grid.Column="1"
+                        Grid.Row="1"
+                        Margin="28,4,28,0"
+                        Content="{Binding CurrentPage}" />
+
+        <!-- Status bar -->
+        <Border Grid.Column="1"
+                Grid.Row="2"
+                Padding="28,10,28,12"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <ProgressBar Width="170"
+                                 Minimum="0"
+                                 Maximum="100"
+                                 Value="{Binding CurrentPage.Progress}"
+                                 VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding CurrentPage.StatusText}"
+                               FontSize="12"
+                               Classes="muted"
+                               TextTrimming="CharacterEllipsis"
+                               MaxWidth="620"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding CurrentPage.ProgressText}"
+                           FontSize="12"
+                           Classes="faint"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Drop hint overlay -->
+        <Border x:Name="DropOverlay"
+                Grid.Column="1"
+                Grid.Row="1"
+                Grid.RowSpan="2"
+                Margin="28,4,28,16"
+                Background="{DynamicResource OverlayBrush}"
+                BorderBrush="{DynamicResource AccentBrush}"
+                BorderThickness="2"
+                CornerRadius="14"
+                IsVisible="False"
+                IsHitTestVisible="False">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                <PathIcon Width="44" Height="44" Data="{StaticResource IconExtract}" Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock Text="松开以添加文件" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock Text="支持 .afb / .svo / .dds / 文件夹" Classes="muted" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

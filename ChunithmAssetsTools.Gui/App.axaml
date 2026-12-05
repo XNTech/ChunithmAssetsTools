@@ -1,0 +1,135 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChunithmAssetsTools.Gui.ViewModels"
+             xmlns:views="using:ChunithmAssetsTools.Gui.Views"
+             x:Class="ChunithmAssetsTools.Gui.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <Color x:Key="SystemAccentColor">#4CC2FF</Color>
+                    <Color x:Key="SystemAccentColorLight1">#75D2FF</Color>
+                    <Color x:Key="SystemAccentColorLight2">#9ADFFF</Color>
+                    <Color x:Key="SystemAccentColorLight3">#BDEBFF</Color>
+                    <Color x:Key="SystemAccentColorDark1">#2E9ED6</Color>
+                    <Color x:Key="SystemAccentColorDark2">#1B7FB5</Color>
+                    <Color x:Key="SystemAccentColorDark3">#0E628F</Color>
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0E1219" />
+                    <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#0A0E14" />
+                    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#161C27" />
+                    <SolidColorBrush x:Key="CardHoverBrush" Color="#1D2533" />
+                    <SolidColorBrush x:Key="BorderBrush" Color="#283244" />
+                    <SolidColorBrush x:Key="BorderStrongBrush" Color="#36445C" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#E9EEF7" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9AA9BE" />
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#67768C" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#4CC2FF" />
+                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#75D2FF" />
+                    <SolidColorBrush x:Key="AccentForegroundBrush" Color="#04121C" />
+                    <SolidColorBrush x:Key="AccentSoftBrush" Color="#163447" />
+                    <SolidColorBrush x:Key="SelectionBrush" Color="#203247" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#4ADE80" />
+                    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#153326" />
+                    <SolidColorBrush x:Key="WarningBrush" Color="#FBBF24" />
+                    <SolidColorBrush x:Key="WarningSoftBrush" Color="#332B14" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#F87171" />
+                    <SolidColorBrush x:Key="DangerSoftBrush" Color="#351A1E" />
+                    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#10151E" />
+                    <SolidColorBrush x:Key="PreviewBackgroundBrush" Color="#0B0F15" />
+                    <SolidColorBrush x:Key="LogBackgroundBrush" Color="#10151E" />
+                    <SolidColorBrush x:Key="OverlayBrush" Color="#B30A0E14" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <Color x:Key="SystemAccentColor">#0A84C8</Color>
+                    <Color x:Key="SystemAccentColorLight1">#2B9BD9</Color>
+                    <Color x:Key="SystemAccentColorLight2">#5DB4E5</Color>
+                    <Color x:Key="SystemAccentColorLight3">#8FCDF0</Color>
+                    <Color x:Key="SystemAccentColorDark1">#08699E</Color>
+                    <Color x:Key="SystemAccentColorDark2">#064E76</Color>
+                    <Color x:Key="SystemAccentColorDark3">#03354F</Color>
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F3F6FA" />
+                    <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#E9EEF6" />
+                    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CardHoverBrush" Color="#EDF3FA" />
+                    <SolidColorBrush x:Key="BorderBrush" Color="#D5DEEA" />
+                    <SolidColorBrush x:Key="BorderStrongBrush" Color="#BBC9DA" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#17202E" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#4E5F76" />
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#7E8DA3" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#0A84C8" />
+                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#096EA6" />
+                    <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AccentSoftBrush" Color="#D8EBF9" />
+                    <SolidColorBrush x:Key="SelectionBrush" Color="#D8EBF9" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#178A4C" />
+                    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#DDF3E7" />
+                    <SolidColorBrush x:Key="WarningBrush" Color="#B7791F" />
+                    <SolidColorBrush x:Key="WarningSoftBrush" Color="#FCF0D6" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#C53030" />
+                    <SolidColorBrush x:Key="DangerSoftBrush" Color="#FBE4E4" />
+                    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#F7FAFD" />
+                    <SolidColorBrush x:Key="PreviewBackgroundBrush" Color="#EEF3F9" />
+                    <SolidColorBrush x:Key="LogBackgroundBrush" Color="#F7FAFD" />
+                    <SolidColorBrush x:Key="OverlayBrush" Color="#B3F3F6FA" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://ChunithmAssetsTools.Gui/Assets/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <FontFamily x:Key="AppFont">avares://Avalonia.Fonts.Inter/Assets#Inter, Microsoft YaHei UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif</FontFamily>
+            <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Menlo, monospace</FontFamily>
+
+            <!-- A lightweight button template so hover/pressed colors are fully
+                 controlled by our theme instead of the Fluent overlay brushes. -->
+            <ControlTheme x:Key="AppButtonTheme" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="13,6" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Name="PART_Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.DataTemplates>
+        <DataTemplate DataType="{x:Type vm:ExtractViewModel}">
+            <views:ExtractView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PatchViewModel}">
+            <views:PatchView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AnalyzeViewModel}">
+            <views:AnalyzeView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AboutViewModel}">
+            <views:AboutView />
+        </DataTemplate>
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://ChunithmAssetsTools.Gui/Styles/Theme.axaml" />
+    </Application.Styles>
+</Application>

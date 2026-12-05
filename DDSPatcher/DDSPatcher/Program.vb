@@ -1,97 +1,115 @@
-Imports System
+ï»¿Imports System
+Imports ChunithmAssetsTools.Core.Dds
 Imports System.IO
 Imports System.Text
 Imports System.Threading
 Imports System.Diagnostics
 
 Module DdsPatcher
-    ' DDS ÎÄ¼şÍ·±êÊ¶
+    ' DDS æ–‡ä»¶å¤´æ ‡è¯†
     Private ReadOnly DDS_HEADER As Byte() = {&H44, &H44, &H53, &H20} ' "DDS "
-    Private ReadOnly POF_MARKER As String = "POF"
     Private autoPatchMode As Boolean = False
     Private ignoreWarn As Boolean = False
-    Public Const Version As String = "v1.2.2"
+    Public Const Version As String = "v1.3.1"
     Dim currentPath As String = AppDomain.CurrentDomain.BaseDirectory
     Dim targetExePath As String = Path.Combine(currentPath, "DDSExtractor.exe")
 
     Sub Main()
+    ' æ£€æŸ¥æ˜¯å¦æœ‰å‘½ä»¤è¡Œå‚æ•°
+    Dim commandLineArgs As String() = Environment.GetCommandLineArgs()
+    
+    ' å¦‚æœæœ‰å‚æ•°ï¼ˆç¬¬ä¸€ä¸ªå‚æ•°æ˜¯ç¨‹åºè‡ªèº«è·¯å¾„ï¼‰
+    If commandLineArgs.Length > 1 Then
+        ' è·³è¿‡ç¨‹åºè‡ªèº«è·¯å¾„å‚æ•°
+        Dim args As String() = New String(commandLineArgs.Length - 2) {}
+        Array.Copy(commandLineArgs, 1, args, 0, args.Length)
+        
+        ' å¤„ç†å‘½ä»¤è¡Œå‚æ•°æ¨¡å¼
+        ProcessCommandLineArgs(args)
+        Return
+    End If
+    
+    ' åŸæœ‰çš„äº¤äº’æ¨¡å¼ä»£ç ...
         Console.ForegroundColor = ConsoleColor.DarkCyan
-        Console.WriteLine($"DDS ÎÄ¼şĞŞ²¹¹¤¾ß {Version} by ChilorXN.")
+        Console.WriteLine($"DDS æ–‡ä»¶ä¿®è¡¥å·¥å…· {Version} by ChilorXN.")
         Console.ForegroundColor = ConsoleColor.DarkYellow
-        Console.WriteLine("Ê¹ÓÃËµÃ÷: Ô´ÎÄ¼şÂ·¾¶ ĞŞ¸ÄµÄDDSÂ·¾¶ DDSĞòºÅ(´Ó1¿ªÊ¼)")
-        Console.WriteLine("Ê¾Àı: ""C:\files\model.afb"" ""C:\modified\dds_1.dds"" 1")
+        Console.WriteLine("ä½¿ç”¨è¯´æ˜: æºæ–‡ä»¶è·¯å¾„ ä¿®æ”¹çš„DDSè·¯å¾„ DDSåºå·(ä»1å¼€å§‹)")
+        Console.WriteLine("ç¤ºä¾‹: ""C:\files\model.afb"" ""C:\modified\dds_1.dds"" 1")
+        Console.ForegroundColor = ConsoleColor.Green
+        Console.WriteLine("* ç°å·²æ”¯æŒç›´æ¥é€šè¿‡å‘½ä»¤è¡Œè°ƒç”¨ï¼")
+        Console.WriteLine("* å°è¯•åœ¨batæ–‡ä»¶ä¸­ä½¿ç”¨<DDSPatcher.exeè·¯å¾„> <æºæ–‡ä»¶è·¯å¾„> <DDSæ–‡ä»¶è·¯å¾„> <åºå·>æ¥æ‰¹é‡å¤„ç†å¤šä¸ªafb/svoæ–‡ä»¶å§")
         Console.ForegroundColor = ConsoleColor.White
-        Console.WriteLine("ÊäÈë 'EnableAutoPatch' Ìø¹ı¶ş´ÎÈ·ÈÏ")
-        Console.WriteLine("ÊäÈë 'DisableAutoPatch' »Ö¸´¶ş´ÎÈ·ÈÏ")
-        Console.WriteLine("ÊäÈë 'Extractor' Æô¶¯Í¬Ä¿Â¼ÏÂµÄDDSÌáÈ¡Æ÷")
-        Console.WriteLine("ÊäÈë 'exit' ÍË³ö³ÌĞò")
+        Console.WriteLine("è¾“å…¥ 'EnableAutoPatch' è·³è¿‡äºŒæ¬¡ç¡®è®¤")
+        Console.WriteLine("è¾“å…¥ 'DisableAutoPatch' æ¢å¤äºŒæ¬¡ç¡®è®¤")
+        Console.WriteLine("è¾“å…¥ 'Extractor' å¯åŠ¨åŒç›®å½•ä¸‹çš„DDSæå–å™¨")
+        Console.WriteLine("è¾“å…¥ 'exit' é€€å‡ºç¨‹åº")
 
-        ' ³ÖĞø´¦ÀíÑ­»·
+        ' æŒç»­å¤„ç†å¾ªç¯
         While True
             Console.WriteLine()
             If autoPatchMode Then
                 If Not ignoreWarn Then
                     Console.ForegroundColor = ConsoleColor.DarkYellow
-                    Console.WriteLine("ÒÑÆôÓÃ×Ô¶¯ĞŞ²¹Ä£Ê½£¬½«Ìø¹ıÈ·ÈÏÖ±½Ó½øĞĞÇ¿ÖÆĞŞ²¹£¡")
-                    Console.WriteLine("ÈôÄúÃ»ÓĞÊ¹ÓÃ¸Ã¹¦ÄÜµÄ±ØÒª£¬ÇëÊ¹ÓÃ 'DisableAutoPatch' ÃüÁî¹Ø±Õ¸Ã¹¦ÄÜ")
+                    Console.WriteLine("å·²å¯ç”¨è‡ªåŠ¨ä¿®è¡¥æ¨¡å¼ï¼Œå°†è·³è¿‡ç¡®è®¤ç›´æ¥è¿›è¡Œå¼ºåˆ¶ä¿®è¡¥ï¼")
+                    Console.WriteLine("è‹¥æ‚¨æ²¡æœ‰ä½¿ç”¨è¯¥åŠŸèƒ½çš„å¿…è¦ï¼Œè¯·ä½¿ç”¨ 'DisableAutoPatch' å‘½ä»¤å…³é—­è¯¥åŠŸèƒ½")
                 End If
                 Console.ForegroundColor = ConsoleColor.Red
             Else
                 Console.ForegroundColor = ConsoleColor.Green
             End If
-            Console.Write($"[{(If(autoPatchMode, "×Ô¶¯ĞŞ²¹Ä£Ê½", "Õı³£Ä£Ê½"))}]")
+            Console.Write($"[{(If(autoPatchMode, "è‡ªåŠ¨ä¿®è¡¥æ¨¡å¼", "æ­£å¸¸æ¨¡å¼"))}]")
             Console.ForegroundColor = ConsoleColor.White
             Console.Write("> ")
             Dim input As String = Console.ReadLine()
 
-            ' ¼ì²éÌØÊâÃüÁî
+            ' æ£€æŸ¥ç‰¹æ®Šå‘½ä»¤
             Select Case input.Trim().ToLower()
                 Case "exit", "quit"
                     Exit While
                 Case "enableautopatch"
                     autoPatchMode = True
                     Console.ForegroundColor = ConsoleColor.Red
-                    Console.WriteLine("ÒÑÆôÓÃ×Ô¶¯ĞŞ²¹Ä£Ê½£¬½«Ìø¹ıÈ·ÈÏÖ±½Ó½øĞĞÇ¿ÖÆĞŞ²¹£¡")
+                    Console.WriteLine("å·²å¯ç”¨è‡ªåŠ¨ä¿®è¡¥æ¨¡å¼ï¼Œå°†è·³è¿‡ç¡®è®¤ç›´æ¥è¿›è¡Œå¼ºåˆ¶ä¿®è¡¥ï¼")
                     Console.ForegroundColor = ConsoleColor.White
                     Continue While
                 Case "disableautopatch"
                     autoPatchMode = False
                     Console.ForegroundColor = ConsoleColor.Green
-                    Console.WriteLine("ÒÑÍ£ÓÃ×Ô¶¯ĞŞ²¹Ä£Ê½£¬½«»Ö¸´¶ş´ÎÈ·ÈÏÁ÷³Ì")
+                    Console.WriteLine("å·²åœç”¨è‡ªåŠ¨ä¿®è¡¥æ¨¡å¼ï¼Œå°†æ¢å¤äºŒæ¬¡ç¡®è®¤æµç¨‹")
                     Console.ForegroundColor = ConsoleColor.White
                     Continue While
                 Case "extractor"
-                    Console.WriteLine($"µ±Ç°Â·¾¶£º{currentPath}")
+                    Console.WriteLine($"å½“å‰è·¯å¾„ï¼š{currentPath}")
                     If File.Exists(targetExePath) Then
                         Console.ForegroundColor = ConsoleColor.Green
-                        Console.WriteLine("ÕıÔÚÆô¶¯...")
+                        Console.WriteLine("æ­£åœ¨å¯åŠ¨...")
                         Console.ForegroundColor = ConsoleColor.White
                         Try
-                            ' Ê¹ÓÃProcessÆô¶¯³ÌĞò£¨²»µÈ´ıÍË³ö£©
+                            ' ä½¿ç”¨Processå¯åŠ¨ç¨‹åºï¼ˆä¸ç­‰å¾…é€€å‡ºï¼‰
                             Dim processInfo As New ProcessStartInfo() With {
                                 .FileName = targetExePath,
-                                .UseShellExecute = True  ' Ê¹ÓÃShellÖ´ĞĞ¿ÉÒÔ±ÜÃâ×èÈû
+                                .UseShellExecute = True  ' ä½¿ç”¨Shellæ‰§è¡Œå¯ä»¥é¿å…é˜»å¡
                             }
 
                             Process.Start(processInfo)
-                            Console.WriteLine("ÒÑ³¢ÊÔÆô¶¯DDSExtractor")
+                            Console.WriteLine("å·²å°è¯•å¯åŠ¨DDSExtractor")
                         Catch ex As Exception
                             Console.ForegroundColor = ConsoleColor.Red
-                            Console.WriteLine($"Æô¶¯DDSÌáÈ¡Æ÷Ê±³ö´í£º{ex.Message}")
+                            Console.WriteLine($"å¯åŠ¨DDSæå–å™¨æ—¶å‡ºé”™ï¼š{ex.Message}")
                             Console.ForegroundColor = ConsoleColor.White
                         End Try
                     Else
                         Console.ForegroundColor = ConsoleColor.Red
-                        Console.WriteLine("´íÎó£ºÔÚµ±Ç°Ä¿Â¼ÏÂÎ´ÕÒµ½DDSExtractor.exe£¬ÇëÈ·ÈÏÄúÊÇ·ñÒÑ¾­½«Æä·ÅÈëDDSPatcherËùÔÚµÄÎÄ¼ş¼ĞÄÚ")
+                        Console.WriteLine("é”™è¯¯ï¼šåœ¨å½“å‰ç›®å½•ä¸‹æœªæ‰¾åˆ°DDSExtractor.exeï¼Œè¯·ç¡®è®¤æ‚¨æ˜¯å¦å·²ç»å°†å…¶æ”¾å…¥DDSPatcheræ‰€åœ¨çš„æ–‡ä»¶å¤¹å†…")
                         Console.ForegroundColor = ConsoleColor.White
                     End If
                     Continue While
                 Case "ignorewarn"
                     ignoreWarn = True
                     Console.ForegroundColor = ConsoleColor.Red
-                    Console.WriteLine("ÒÑÆôÓÃºöÂÔ¾¯¸æ¹¦ÄÜ£¬´Ë´ÎÊ¹ÓÃ½«²»»áÔÙ´Î³öÏÖ×Ô¶¯ĞŞ²¹Ä£Ê½µÄÌáÊ¾£¡°´ÏÂEnterÇ°ÇëÔÙÈıÈ·ÈÏ£¡£¡£¡")
+                    Console.WriteLine("å·²å¯ç”¨å¿½ç•¥è­¦å‘ŠåŠŸèƒ½ï¼Œæ­¤æ¬¡ä½¿ç”¨å°†ä¸ä¼šå†æ¬¡å‡ºç°è‡ªåŠ¨ä¿®è¡¥æ¨¡å¼çš„æç¤ºï¼æŒ‰ä¸‹Enterå‰è¯·å†ä¸‰ç¡®è®¤ï¼ï¼ï¼")
                     Console.ForegroundColor = ConsoleColor.DarkYellow
-                    Console.WriteLine("ÈçĞèÍË³ö£¬ÇëÊäÈë 'Reset' »òÖØÆô³ÌĞò")
+                    Console.WriteLine("å¦‚éœ€é€€å‡ºï¼Œè¯·è¾“å…¥ 'Reset' æˆ–é‡å¯ç¨‹åº")
                     Console.ForegroundColor = ConsoleColor.White
                     Continue While
                 Case "clear"
@@ -101,41 +119,99 @@ Module DdsPatcher
                     autoPatchMode = False
                     ignoreWarn = False
                     Console.ForegroundColor = ConsoleColor.DarkCyan
-                    Console.WriteLine("ÉèÖÃÒÑÖØÖÃ£¬½«ÔÚ3ÃëºóÇåÆÁ...")
+                    Console.WriteLine("è®¾ç½®å·²é‡ç½®ï¼Œå°†åœ¨3ç§’åæ¸…å±...")
                     Console.ForegroundColor = ConsoleColor.White
                     Thread.Sleep(3000)
                     Console.Clear()
                     Continue While
                 Case "help", "about", "version"
                     Console.ForegroundColor = ConsoleColor.DarkCyan
-                    Console.WriteLine($"DDS ÎÄ¼şĞŞ²¹¹¤¾ß {Version} by ChilorXN.")
+                    Console.WriteLine($"DDS æ–‡ä»¶ä¿®è¡¥å·¥å…· {Version} by ChilorXN.")
                     Console.ForegroundColor = ConsoleColor.DarkYellow
-                    Console.WriteLine("Ê¹ÓÃËµÃ÷: Ô´ÎÄ¼şÂ·¾¶ ĞŞ¸ÄµÄDDSÂ·¾¶ DDSĞòºÅ(´Ó1¿ªÊ¼)")
-                    Console.WriteLine("Ê¾Àı: ""C:\files\model.afb"" ""C:\modified\dds_1.dds"" 1")
+                    Console.WriteLine("ä½¿ç”¨è¯´æ˜: æºæ–‡ä»¶è·¯å¾„ ä¿®æ”¹çš„DDSè·¯å¾„ DDSåºå·(ä»1å¼€å§‹)")
+                    Console.WriteLine("ç¤ºä¾‹: ""C:\files\model.afb"" ""C:\modified\dds_1.dds"" 1")
+                    Console.ForegroundColor = ConsoleColor.Green
+                    Console.WriteLine("æˆ–ç›´æ¥é€šè¿‡å‘½ä»¤æç¤ºç¬¦è°ƒç”¨: <DDSPatcher.exeè·¯å¾„> <æºæ–‡ä»¶è·¯å¾„> <DDSæ–‡ä»¶è·¯å¾„> <åºå·>")
                     Console.ForegroundColor = ConsoleColor.White
-                    Console.WriteLine("ÊäÈë 'EnableAutoPatch' Ìø¹ı¶ş´ÎÈ·ÈÏ")
-                    Console.WriteLine("ÊäÈë 'DisableAutoPatch' »Ö¸´¶ş´ÎÈ·ÈÏ")
-                    Console.WriteLine("ÊäÈë 'Extractor' Æô¶¯Í¬Ä¿Â¼ÏÂµÄDDSÌáÈ¡Æ÷(ÈôÓĞ)")
-                    Console.WriteLine("ÊäÈë 'clear' Çå¿ÕÆÁÄ»")
-                    Console.WriteLine("ÊäÈë 'reset' ÖØÖÃÉè¶¨")
-                    Console.WriteLine("ÊäÈë 'help' ÔÙ´Î²é¿´°ïÖú")
-                    Console.WriteLine("ÊäÈë 'exit' ÍË³ö³ÌĞò")
+                    Console.WriteLine("è¾“å…¥ 'EnableAutoPatch' è·³è¿‡äºŒæ¬¡ç¡®è®¤")
+                    Console.WriteLine("è¾“å…¥ 'DisableAutoPatch' æ¢å¤äºŒæ¬¡ç¡®è®¤")
+                    Console.WriteLine("è¾“å…¥ 'Extractor' å¯åŠ¨åŒç›®å½•ä¸‹çš„DDSæå–å™¨(è‹¥æœ‰)")
+                    Console.WriteLine("è¾“å…¥ 'clear' æ¸…ç©ºå±å¹•")
+                    Console.WriteLine("è¾“å…¥ 'reset' é‡ç½®è®¾å®š")
+                    Console.WriteLine("è¾“å…¥ 'help' å†æ¬¡æŸ¥çœ‹å¸®åŠ©")
+                    Console.WriteLine("è¾“å…¥ 'exit' é€€å‡ºç¨‹åº")
                     Continue While
             End Select
 
-            ' ´¦ÀíÊäÈë
+            ' å¤„ç†è¾“å…¥
             ProcessPatchCommand(input)
         End While
 
-        Console.WriteLine("³ÌĞòÒÑÍË³ö")
+        Console.WriteLine("ç¨‹åºå·²é€€å‡º")
     End Sub
+
+Private Sub ProcessCommandLineArgs(args As String())
+    If args.Length <> 3 Then
+        Console.ForegroundColor = ConsoleColor.Red
+        Console.WriteLine("é”™è¯¯: éœ€è¦3ä¸ªå‚æ•° - æºæ–‡ä»¶è·¯å¾„ ä¿®æ”¹çš„DDSè·¯å¾„ DDSåºå·")
+        Console.WriteLine("ç”¨æ³•: DDSPatcher.exe ""æºæ–‡ä»¶è·¯å¾„"" ""ä¿®æ”¹çš„DDSè·¯å¾„"" åºå·")
+        Console.ForegroundColor = ConsoleColor.White
+        Return
+    End If
+
+    Dim sourceFile As String = args(0)
+    Dim modifiedDdsFile As String = args(1)
+    Dim ddsIndex As Integer
+
+    ' éªŒè¯DDSåºå·
+    If Not Integer.TryParse(args(2), ddsIndex) OrElse ddsIndex < 1 Then
+        Console.ForegroundColor = ConsoleColor.Red
+        Console.WriteLine("é”™è¯¯: DDSåºå·å¿…é¡»æ˜¯å¤§äº0çš„æ•´æ•°")
+        Console.ForegroundColor = ConsoleColor.White
+        Return
+    End If
+
+    ' éªŒè¯æ–‡ä»¶å­˜åœ¨
+    If Not File.Exists(sourceFile) Then
+        Console.ForegroundColor = ConsoleColor.Red
+        Console.WriteLine($"é”™è¯¯: æºæ–‡ä»¶ä¸å­˜åœ¨ - {sourceFile}")
+        Console.ForegroundColor = ConsoleColor.White
+        Return
+    End If
+
+    If Not File.Exists(modifiedDdsFile) Then
+        Console.ForegroundColor = ConsoleColor.Red
+        Console.WriteLine($"é”™è¯¯: ä¿®æ”¹çš„DDSæ–‡ä»¶ä¸å­˜åœ¨ - {modifiedDdsFile}")
+        Console.ForegroundColor = ConsoleColor.White
+        Return
+    End If
+
+    ' è·å–æ–‡ä»¶æ‰©å±•å
+    Dim extension As String = Path.GetExtension(sourceFile).ToLower()
+    If extension <> ".afb" AndAlso extension <> ".svo" Then
+        Console.ForegroundColor = ConsoleColor.Red
+        Console.WriteLine($"é”™è¯¯: ä¸æ”¯æŒçš„æ–‡ä»¶ç±»å‹ - {extension} (ä»…æ”¯æŒ .afb å’Œ .svo)")
+        Console.ForegroundColor = ConsoleColor.White
+        Return
+    End If
+
+    Try
+        ' åœ¨å‘½ä»¤è¡Œæ¨¡å¼ä¸‹è‡ªåŠ¨å¯ç”¨è‡ªåŠ¨ä¿®è¡¥æ¨¡å¼
+        autoPatchMode = True
+        PatchDdsFile(sourceFile, modifiedDdsFile, ddsIndex, extension = ".afb")
+    Catch ex As Exception
+        Console.ForegroundColor = ConsoleColor.Red
+        Console.WriteLine($"ä¿®è¡¥è¿‡ç¨‹ä¸­å‡ºé”™: {ex.Message}")
+        Console.ForegroundColor = ConsoleColor.White
+    End Try
+End Sub
 
     Private Sub ProcessPatchCommand(input As String)
         Dim args As String() = ParseCommandLine(input)
 
         If args.Length <> 3 Then
             Console.ForegroundColor = ConsoleColor.Red
-            Console.WriteLine("´íÎó: ĞèÒª3¸ö²ÎÊı - Ô´ÎÄ¼şÂ·¾¶ ĞŞ¸ÄµÄDDSÂ·¾¶ DDSĞòºÅ")
+            Console.WriteLine("é”™è¯¯: éœ€è¦3ä¸ªå‚æ•° - æºæ–‡ä»¶è·¯å¾„ ä¿®æ”¹çš„DDSè·¯å¾„ DDSåºå·")
             Console.ForegroundColor = ConsoleColor.White
             Return
         End If
@@ -144,34 +220,34 @@ Module DdsPatcher
         Dim modifiedDdsFile As String = args(1)
         Dim ddsIndex As Integer
 
-        ' ÑéÖ¤DDSĞòºÅ
+        ' éªŒè¯DDSåºå·
         If Not Integer.TryParse(args(2), ddsIndex) OrElse ddsIndex < 1 Then
             Console.ForegroundColor = ConsoleColor.Red
-            Console.WriteLine("´íÎó: DDSĞòºÅ±ØĞëÊÇ´óÓÚ0µÄÕûÊı")
+            Console.WriteLine("é”™è¯¯: DDSåºå·å¿…é¡»æ˜¯å¤§äº0çš„æ•´æ•°")
             Console.ForegroundColor = ConsoleColor.White
             Return
         End If
 
-        ' ÑéÖ¤ÎÄ¼ş´æÔÚ
+        ' éªŒè¯æ–‡ä»¶å­˜åœ¨
         If Not File.Exists(sourceFile) Then
             Console.ForegroundColor = ConsoleColor.Red
-            Console.WriteLine($"´íÎó: Ô´ÎÄ¼ş²»´æÔÚ - {sourceFile}")
+            Console.WriteLine($"é”™è¯¯: æºæ–‡ä»¶ä¸å­˜åœ¨ - {sourceFile}")
             Console.ForegroundColor = ConsoleColor.White
             Return
         End If
 
         If Not File.Exists(modifiedDdsFile) Then
             Console.ForegroundColor = ConsoleColor.Red
-            Console.WriteLine($"´íÎó: ĞŞ¸ÄµÄDDSÎÄ¼ş²»´æÔÚ - {modifiedDdsFile}")
+            Console.WriteLine($"é”™è¯¯: ä¿®æ”¹çš„DDSæ–‡ä»¶ä¸å­˜åœ¨ - {modifiedDdsFile}")
             Console.ForegroundColor = ConsoleColor.White
             Return
         End If
 
-        ' »ñÈ¡ÎÄ¼şÀ©Õ¹Ãû
+        ' è·å–æ–‡ä»¶æ‰©å±•å
         Dim extension As String = Path.GetExtension(sourceFile).ToLower()
         If extension <> ".afb" AndAlso extension <> ".svo" Then
             Console.ForegroundColor = ConsoleColor.Red
-            Console.WriteLine($"´íÎó: ²»Ö§³ÖµÄÎÄ¼şÀàĞÍ - {extension} (½öÖ§³Ö .afb ºÍ .svo)")
+            Console.WriteLine($"é”™è¯¯: ä¸æ”¯æŒçš„æ–‡ä»¶ç±»å‹ - {extension} (ä»…æ”¯æŒ .afb å’Œ .svo)")
             Console.ForegroundColor = ConsoleColor.White
             Return
         End If
@@ -180,179 +256,130 @@ Module DdsPatcher
             PatchDdsFile(sourceFile, modifiedDdsFile, ddsIndex, extension = ".afb")
         Catch ex As Exception
             Console.ForegroundColor = ConsoleColor.Red
-            Console.WriteLine($"ĞŞ²¹¹ı³ÌÖĞ³ö´í: {ex.Message}")
+            Console.WriteLine($"ä¿®è¡¥è¿‡ç¨‹ä¸­å‡ºé”™: {ex.Message}")
             Console.ForegroundColor = ConsoleColor.White
         End Try
     End Sub
 
     Private Sub PatchDdsFile(sourceFile As String, modifiedDdsFile As String, ddsIndex As Integer, isAfbFile As Boolean)
-        ' ¶ÁÈ¡Ô´ÎÄ¼ş
+        ' è¯»å–æºæ–‡ä»¶
         Dim sourceData As Byte() = File.ReadAllBytes(sourceFile)
 
-        ' ²éÕÒËùÓĞDDSÎ»ÖÃ
+        ' æŸ¥æ‰¾æ‰€æœ‰DDSä½ç½®
         Dim ddsPositions As List(Of DdsInfo) = LocateAllDdsFiles(sourceData, isAfbFile)
 
-        ' ¼ì²éÇëÇóµÄDDSË÷ÒıÊÇ·ñÓĞĞ§
+        ' æ£€æŸ¥è¯·æ±‚çš„DDSç´¢å¼•æ˜¯å¦æœ‰æ•ˆ
         If ddsIndex > ddsPositions.Count Then
             Console.ForegroundColor = ConsoleColor.Red
-            Console.WriteLine($"´íÎó: ÎÄ¼şÖĞÖ»°üº¬ {ddsPositions.Count} ¸öDDSÎÄ¼ş£¬ÎŞ·¨·ÃÎÊµÚ {ddsIndex} ¸ö")
+            Console.WriteLine($"é”™è¯¯: æ–‡ä»¶ä¸­åªåŒ…å« {ddsPositions.Count} ä¸ªDDSæ–‡ä»¶ï¼Œæ— æ³•è®¿é—®ç¬¬ {ddsIndex} ä¸ª")
             Console.ForegroundColor = ConsoleColor.White
             Return
         End If
 
         Dim targetDds As DdsInfo = ddsPositions(ddsIndex - 1)
 
-        ' ¶ÁÈ¡ĞŞ¸ÄºóµÄDDSÎÄ¼ş
+        ' è¯»å–ä¿®æ”¹åçš„DDSæ–‡ä»¶
         Dim modifiedDdsData As Byte() = File.ReadAllBytes(modifiedDdsFile)
 
-        ' ÑéÖ¤DDSÍ·
+        ' éªŒè¯DDSå¤´
         If modifiedDdsData.Length < 4 OrElse
            Not (modifiedDdsData(0) = DDS_HEADER(0) AndAlso
            modifiedDdsData(1) = DDS_HEADER(1) AndAlso
            modifiedDdsData(2) = DDS_HEADER(2) AndAlso
            modifiedDdsData(3) = DDS_HEADER(3)) Then
             Console.ForegroundColor = ConsoleColor.Red
-            Console.WriteLine("´íÎó: ĞŞ¸ÄµÄDDSÎÄ¼şÃ»ÓĞÓĞĞ§µÄDDSÍ·")
+            Console.WriteLine("é”™è¯¯: ä¿®æ”¹çš„DDSæ–‡ä»¶æ²¡æœ‰æœ‰æ•ˆçš„DDSå¤´")
             Console.ForegroundColor = ConsoleColor.White
             Return
         End If
 
-        ' ÑéÖ¤´óĞ¡
+        ' éªŒè¯å¤§å°
         If modifiedDdsData.Length <> targetDds.Length Then
             Console.ForegroundColor = ConsoleColor.DarkYellow
-            Console.WriteLine($"¾¯¸æ: DDS´óĞ¡²»Æ¥Åä (Ô­: {targetDds.Length} ×Ö½Ú, ĞÂ: {modifiedDdsData.Length} ×Ö½Ú, Ïà²î {modifiedDdsData.Length - targetDds.Length} ×Ö½Ú)")
-            Console.WriteLine($"Ô­DDSÎ»ÖÃ: ÎÄ¼şÆ«ÒÆ 0x{targetDds.StartOffset:X8}")
+            Console.WriteLine($"è­¦å‘Š: DDSå¤§å°ä¸åŒ¹é… (åŸ: {targetDds.Length} å­—èŠ‚, æ–°: {modifiedDdsData.Length} å­—èŠ‚, ç›¸å·® {modifiedDdsData.Length - targetDds.Length} å­—èŠ‚)")
+            Console.WriteLine($"åŸDDSä½ç½®: æ–‡ä»¶åç§» 0x{targetDds.StartOffset:X8}")
             Console.ForegroundColor = ConsoleColor.White
 
-            ' Èç¹ûĞÂDDS±ÈÔ­DDS´ó£¬Ö±½Ó¾Ü¾ø
+            ' å¦‚æœæ–°DDSæ¯”åŸDDSå¤§ï¼Œç›´æ¥æ‹’ç»
             If modifiedDdsData.Length > targetDds.Length Then
                 Console.ForegroundColor = ConsoleColor.Red
-                Console.WriteLine("´íÎó: ĞÂDDS±ÈÔ­DDS´ó£¬ÎŞ·¨ĞŞ²¹")
+                Console.WriteLine("é”™è¯¯: æ–°DDSæ¯”åŸDDSå¤§ï¼Œæ— æ³•ä¿®è¡¥")
                 Console.ForegroundColor = ConsoleColor.White
                 Return
             End If
 
-            ' Èç¹ûĞÂDDS±ÈÔ­DDSĞ¡£¬¸ù¾İÄ£Ê½´¦Àí
+            ' å¦‚æœæ–°DDSæ¯”åŸDDSå°ï¼Œæ ¹æ®æ¨¡å¼å¤„ç†
             If Not autoPatchMode Then
-                Console.WriteLine("ĞÅÏ¢: ¼ì²âµ½ĞÂDDS±ÈÔ­DDSĞ¡£¬¿É³¢ÊÔÊ¹ÓÃÇ¿ÖÆĞŞ²¹")
+                Console.WriteLine("ä¿¡æ¯: æ£€æµ‹åˆ°æ–°DDSæ¯”åŸDDSå°ï¼Œå¯å°è¯•ä½¿ç”¨å¼ºåˆ¶ä¿®è¡¥")
                 Console.ForegroundColor = ConsoleColor.DarkYellow
-                Console.WriteLine("¾¯¸æ: Ç¿ÖÆĞŞ²¹¿ÉÄÜ»áµ¼ÖÂÎÊÌâ!")
+                Console.WriteLine("è­¦å‘Š: å¼ºåˆ¶ä¿®è¡¥å¯èƒ½ä¼šå¯¼è‡´é—®é¢˜!")
                 Console.ForegroundColor = ConsoleColor.White
-                Console.WriteLine("ÊÇ·ñÒªÊ¹ÓÃÇ¿ÖÆĞŞ²¹? (y/n)")
+                Console.WriteLine("æ˜¯å¦è¦ä½¿ç”¨å¼ºåˆ¶ä¿®è¡¥? (y/n)")
                 Dim response As String = Console.ReadLine().Trim().ToLower()
 
                 If response <> "y" AndAlso response <> "yes" Then
-                    Console.WriteLine("ĞŞ²¹ÒÑÈ¡Ïû")
+                    Console.WriteLine("ä¿®è¡¥å·²å–æ¶ˆ")
                     Return
                 End If
 
-                ' ¶ş´ÎÈ·ÈÏ
+                ' äºŒæ¬¡ç¡®è®¤
                 Console.ForegroundColor = ConsoleColor.Red
-                Console.WriteLine("È·¶¨ÒªÊ¹ÓÃÇ¿ÖÆĞŞ²¹Âğ? Õâ¿ÉÄÜ»áÆÆ»µÎÄ¼ş½á¹¹! (yes/no)")
+                Console.WriteLine("ç¡®å®šè¦ä½¿ç”¨å¼ºåˆ¶ä¿®è¡¥å—? è¿™å¯èƒ½ä¼šç ´åæ–‡ä»¶ç»“æ„! (yes/no)")
                 Console.ForegroundColor = ConsoleColor.White
                 Dim confirm As String = Console.ReadLine().Trim().ToLower()
 
                 If confirm <> "yes" Then
-                    Console.WriteLine("ĞŞ²¹ÒÑÈ¡Ïû")
+                    Console.WriteLine("ä¿®è¡¥å·²å–æ¶ˆ")
                     Return
                 End If
             Else
                 Console.ForegroundColor = ConsoleColor.DarkYellow
-                Console.WriteLine("¾¯¸æ£º¼ì²âµ½ÒÑÆôÓÃ×Ô¶¯ĞŞ²¹Ä£Ê½£¬½«Ìø¹ı¶ş´ÎÈ·ÈÏÖ±½Ó½øĞĞÇ¿ÖÆĞŞ²¹£¡")
+                Console.WriteLine("è­¦å‘Šï¼šæ£€æµ‹åˆ°å·²å¯ç”¨è‡ªåŠ¨ä¿®è¡¥æ¨¡å¼ï¼Œå°†è·³è¿‡äºŒæ¬¡ç¡®è®¤ç›´æ¥è¿›è¡Œå¼ºåˆ¶ä¿®è¡¥ï¼")
                 Console.ForegroundColor = ConsoleColor.White
             End If
         End If
 
-        ' ´´½¨±¸·İ
+        ' åˆ›å»ºå¤‡ä»½
         Dim backupFile As String = sourceFile & ".bak"
         If Not File.Exists(backupFile) Then
             File.Copy(sourceFile, backupFile)
             Console.ForegroundColor = ConsoleColor.Green
-            Console.WriteLine($"ÒÑ´´½¨±¸·İÎÄ¼ş: {backupFile}")
+            Console.WriteLine($"å·²åˆ›å»ºå¤‡ä»½æ–‡ä»¶: {backupFile}")
             Console.ForegroundColor = ConsoleColor.White
         End If
 
-        ' Ö´ĞĞĞŞ²¹
+        ' æ‰§è¡Œä¿®è¡¥
         If modifiedDdsData.Length < targetDds.Length Then
-            ' ½ö¸²¸ÇĞŞ¸ÄºóµÄDDS²¿·Ö£¬±£ÁôÊ£Óà²¿·Ö²»±ä
+            ' ä»…è¦†ç›–ä¿®æ”¹åçš„DDSéƒ¨åˆ†ï¼Œä¿ç•™å‰©ä½™éƒ¨åˆ†ä¸å˜
             Array.Copy(modifiedDdsData, 0, sourceData, targetDds.StartOffset, modifiedDdsData.Length)
             Console.ForegroundColor = ConsoleColor.DarkYellow
-            Console.WriteLine($"¾¯¸æ: ½öĞŞ²¹ÁËÇ° {modifiedDdsData.Length} ×Ö½Ú£¬±£ÁôÁËÔ­DDSµÄ {targetDds.Length - modifiedDdsData.Length} ×Ö½ÚÎ´ĞŞ¸Ä")
+            Console.WriteLine($"è­¦å‘Š: ä»…ä¿®è¡¥äº†å‰ {modifiedDdsData.Length} å­—èŠ‚ï¼Œä¿ç•™äº†åŸDDSçš„ {targetDds.Length - modifiedDdsData.Length} å­—èŠ‚æœªä¿®æ”¹")
             Console.ForegroundColor = ConsoleColor.White
         Else
-            ' ÍêÈ«Ìæ»»
+            ' å®Œå…¨æ›¿æ¢
             Array.Copy(modifiedDdsData, 0, sourceData, targetDds.StartOffset, targetDds.Length)
         End If
 
-        ' ±£´æĞŞ¸ÄºóµÄÎÄ¼ş
+        ' ä¿å­˜ä¿®æ”¹åçš„æ–‡ä»¶
         File.WriteAllBytes(sourceFile, sourceData)
         Console.ForegroundColor = ConsoleColor.Green
-        Console.WriteLine($"³É¹¦½«µÚ {ddsIndex} ¸öDDSĞŞ²¹µ½ {sourceFile}")
+        Console.WriteLine($"æˆåŠŸå°†ç¬¬ {ddsIndex} ä¸ªDDSä¿®è¡¥åˆ° {sourceFile}")
         Console.ForegroundColor = ConsoleColor.White
     End Sub
 
     Private Function LocateAllDdsFiles(fileData As Byte(), isAfbFile As Boolean) As List(Of DdsInfo)
+        ' æ‰«æä¸åˆ†æ®µé€»è¾‘ç”±å…±äº«çš„ ChunithmAssetsTools.Core æä¾›ï¼Œ
+        ' ä¸ GUI å’Œ DDSExtractor ä¿æŒå®Œå…¨ä¸€è‡´ã€‚
+        Dim entries = EmbeddedDdsScanner.Scan(fileData, isAfbFile)
         Dim ddsList As New List(Of DdsInfo)()
-        Dim position As Integer = 0
-
-        While position < fileData.Length - 4
-            ' ¼ì²éÊÇ·ñÊÇ DDS ÎÄ¼şÍ·
-            If fileData(position) = DDS_HEADER(0) AndAlso
-               fileData(position + 1) = DDS_HEADER(1) AndAlso
-               fileData(position + 2) = DDS_HEADER(2) AndAlso
-               fileData(position + 3) = DDS_HEADER(3) Then
-
-                ' ²éÕÒÏÂÒ»¸ö DDS ÎÄ¼şÍ·»ò½áÊø±ê¼Ç
-                Dim nextDdsPos As Integer = FindNextDdsHeader(fileData, position + 4)
-                Dim endPos As Integer = If(nextDdsPos <> -1, nextDdsPos, fileData.Length)
-
-                ' ¶ÔÓÚ AFB ÎÄ¼ş£¬¼ì²éÊÇ·ñÓĞ POF ±ê¼Ç
-                If isAfbFile AndAlso nextDdsPos = -1 Then
-                    Dim pofPos As Integer = FindPofMarker(fileData, position + 4)
-                    If pofPos <> -1 Then
-                        endPos = pofPos
-                    End If
-                End If
-
-                ' ¼ÇÂ¼DDSĞÅÏ¢
-                ddsList.Add(New DdsInfo With {
-                    .StartOffset = position,
-                    .Length = endPos - position
-                })
-
-                position = endPos
-            Else
-                position += 1
-            End If
-        End While
-
+        For Each entry In entries
+            ddsList.Add(New DdsInfo With {
+                .StartOffset = entry.Offset,
+                .Length = entry.Length
+            })
+        Next
         Return ddsList
     End Function
-
-    Private Function FindNextDdsHeader(data As Byte(), startPos As Integer) As Integer
-        For i As Integer = startPos To data.Length - 4
-            If data(i) = DDS_HEADER(0) AndAlso
-               data(i + 1) = DDS_HEADER(1) AndAlso
-               data(i + 2) = DDS_HEADER(2) AndAlso
-               data(i + 3) = DDS_HEADER(3) Then
-                Return i
-            End If
-        Next
-        Return -1
-    End Function
-
-    Private Function FindPofMarker(data As Byte(), startPos As Integer) As Integer
-        ' POF ±ê¼ÇÊÇ ASCII ×Ö·û´® "POF"
-        For i As Integer = startPos To data.Length - 3
-            If data(i) = AscW("P"c) AndAlso
-               data(i + 1) = AscW("O"c) AndAlso
-               data(i + 2) = AscW("F"c) Then
-                Return i
-            End If
-        Next
-        Return -1
-    End Function
-
     Private Function ParseCommandLine(input As String) As String()
         Dim args As New List(Of String)()
         Dim currentArg As New StringBuilder()

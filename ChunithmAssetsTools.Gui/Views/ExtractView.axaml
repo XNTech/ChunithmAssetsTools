@@ -1,0 +1,217 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChunithmAssetsTools.Gui.ViewModels"
+             xmlns:models="using:ChunithmAssetsTools.Gui.Models"
+             xmlns:controls="using:ChunithmAssetsTools.Gui.Views.Controls"
+             x:Class="ChunithmAssetsTools.Gui.Views.ExtractView"
+             x:DataType="vm:ExtractViewModel">
+    <Grid ColumnDefinitions="*,16,372">
+        <!-- Left column -->
+        <Grid RowDefinitions="Auto,Auto,Auto,*">
+            <Border Classes="card">
+                <Grid RowDefinitions="Auto,Auto,Auto">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="输入资源" Classes="h3" />
+                            <TextBlock Text="{Binding SourceCountText}" Classes="caption" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button Classes="small" Command="{Binding AddFilesCommand}" Content="添加文件" />
+                            <Button Classes="small" Command="{Binding AddFolderCommand}" Content="添加文件夹" />
+                            <Button Classes="small"
+                                    Command="{Binding RemoveSourceCommand}"
+                                    CommandParameter="{Binding SelectedSource}"
+                                    Content="移除"
+                                    IsEnabled="{Binding HasSources}" />
+                            <Button Classes="small ghost" Command="{Binding ClearSourcesCommand}" Content="清空" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="1"
+                            Margin="0,10,0,0"
+                            MinHeight="104"
+                            Background="{DynamicResource InputBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                        <Grid>
+                            <ListBox ItemsSource="{Binding Sources}"
+                                     SelectedItem="{Binding SelectedSource, Mode=TwoWay}"
+                                     Background="Transparent"
+                                     MaxHeight="148">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:SourceItem">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                            <PathIcon Width="16"
+                                                      Height="16"
+                                                      Data="{Binding Icon}"
+                                                      Foreground="{DynamicResource AccentBrush}"
+                                                      VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Spacing="1">
+                                                <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Path}"
+                                                           Classes="mono faint"
+                                                           FontSize="10"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Classes="pill" Padding="7,1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding TypeText}" FontSize="9" Classes="muted" />
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <TextBlock IsVisible="{Binding !HasSources}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Text="把 .afb / .svo 文件或文件夹拖到这里"
+                                       Classes="caption" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Grid.Row="2"
+                               Margin="0,7,0,0"
+                               Text="支持 .afb / .svo；文件夹可批量处理，递归模式会扫描所有子目录"
+                               Classes="caption" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Classes="card" Margin="0,12,0,0">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="提取选项" Classes="h3" />
+                        <TextBlock Grid.Column="1" Text="输出设置" Classes="caption" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="22">
+                        <CheckBox Content="递归扫描子目录" IsChecked="{Binding Recursive}" />
+                        <CheckBox Content="覆盖已存在的 DDS" IsChecked="{Binding OverwriteExisting}" />
+                        <CheckBox Content="完成后打开输出目录" IsChecked="{Binding OpenOutputWhenDone}" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <CheckBox Content="自定义输出目录" IsChecked="{Binding UseCustomOutput}" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding CustomOutputPath}"
+                                 PlaceholderText="留空则输出到源文件旁的 *_extracted 文件夹"
+                                 IsEnabled="{Binding UseCustomOutput}" />
+                        <Button Grid.Column="2"
+                                Content="浏览"
+                                Command="{Binding BrowseOutputCommand}"
+                                IsEnabled="{Binding UseCustomOutput}" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="22">
+                        <CheckBox Content="合并到同一目录（不创建子文件夹）"
+                                  IsChecked="{Binding FlattenOutput}"
+                                  IsEnabled="{Binding UseCustomOutput}" />
+                        <TextBlock Text="关闭时每个源文件会得到独立的输出文件夹"
+                                   Classes="caption"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="2" Margin="0,12,0,12" ColumnDefinitions="Auto,Auto,*,Auto">
+                <Button Classes="primary" Command="{Binding StartExtractCommand}" IsEnabled="{Binding CanStart}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Width="15" Height="15" Data="{StaticResource IconExtract}" />
+                        <TextBlock Text="开始提取" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="1"
+                        Classes="ghost"
+                        Margin="8,0,0,0"
+                        Content="取消"
+                        Command="{Binding CancelCommand}"
+                        IsEnabled="{Binding CanCancel}" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding SummaryText}"
+                           Classes="muted"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Margin="14,0,0,0"
+                           TextTrimming="CharacterEllipsis" />
+                <Button Grid.Column="3"
+                        Classes="ghost small"
+                        Content="打开输出目录"
+                        Command="{Binding OpenOutputFolderCommand}" />
+            </Grid>
+
+            <Border Grid.Row="3" Classes="card">
+                <Grid RowDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="已提取的 DDS" Classes="h3" />
+                            <Border Classes="accentPill" Padding="7,1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ExtractedFiles.Count}" FontSize="10" Classes="accent" />
+                            </Border>
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Classes="small ghost"
+                                Content="清空结果"
+                                Command="{Binding ClearResultsCommand}"
+                                IsEnabled="{Binding HasResults}" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="0,8,0,0">
+                        <ListBox ItemsSource="{Binding ExtractedFiles}"
+                                 SelectedItem="{Binding SelectedExtracted, Mode=TwoWay}"
+                                 Classes="files"
+                                 Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:ExtractedFileItem">
+                                    <Grid ColumnDefinitions="2*,1.2*,Auto,Auto,Auto" ColumnSpacing="10">
+                                        <TextBlock Text="{Binding FileName}"
+                                                   FontSize="12"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding SourceName}"
+                                                   FontSize="11"
+                                                   Classes="muted"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Format}"
+                                                   FontSize="10.5"
+                                                   Classes="accent"
+                                                   Width="128"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3"
+                                                   Text="{Binding Resolution}"
+                                                   FontSize="10.5"
+                                                   Classes="muted"
+                                                   Width="70"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4"
+                                                   Text="{Binding SizeText}"
+                                                   FontSize="10.5"
+                                                   Classes="faint"
+                                                   Width="60"
+                                                   TextAlignment="Right"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock IsVisible="{Binding !HasResults}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Text="提取完成后，这里会列出所有 DDS 文件"
+                                   Classes="caption" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Right column -->
+        <Grid Grid.Column="2" RowDefinitions="*,12,230">
+            <controls:DdsPreviewPanel DataContext="{Binding Preview}" />
+            <controls:LogPanel Grid.Row="2" DataContext="{Binding}" />
+        </Grid>
+    </Grid>
+</UserControl>

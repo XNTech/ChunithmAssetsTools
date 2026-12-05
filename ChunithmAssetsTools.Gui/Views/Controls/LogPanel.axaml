@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ChunithmAssetsTools.Gui.ViewModels"
+             xmlns:models="using:ChunithmAssetsTools.Gui.Models"
+             x:Class="ChunithmAssetsTools.Gui.Views.Controls.LogPanel"
+             x:DataType="vm:PageViewModelBase">
+    <Border Classes="card" Padding="14">
+        <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Width="15"
+                              Height="15"
+                              Data="{StaticResource IconAnalyze}"
+                              Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="活动日志" Classes="h3" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Classes="small ghost"
+                        Content="清空"
+                        Command="{Binding ClearLogEntriesCommand}"
+                        IsEnabled="{Binding HasLogs}" />
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="0,8,0,0" MinHeight="90">
+                <Border Background="{DynamicResource LogBackgroundBrush}" CornerRadius="8" Padding="7">
+                    <ListBox x:Name="LogList"
+                             ItemsSource="{Binding Logs}"
+                             Classes="log"
+                             Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:LogEntry">
+                                <Grid ColumnDefinitions="56,38,*" Margin="0,1">
+                                    <TextBlock Text="{Binding TimeText}"
+                                               Classes="caption mono"
+                                               VerticalAlignment="Top"
+                                               Margin="0,1,0,0" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding LevelText}"
+                                               FontSize="10"
+                                               VerticalAlignment="Top"
+                                               Margin="0,1,0,0"
+                                               Classes="caption"
+                                               Classes.success="{Binding IsSuccess}"
+                                               Classes.warning="{Binding IsWarning}"
+                                               Classes.error="{Binding IsError}" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding Message}"
+                                               FontSize="11"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,4,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <TextBlock Text="暂无日志"
+                           IsVisible="{Binding !HasLogs}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Classes="caption" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>
