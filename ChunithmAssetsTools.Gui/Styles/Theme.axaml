@@ -191,12 +191,13 @@
         <Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}" />
     </Style>
 
-    <!-- Label and icon stay white on the accent fill in both themes, like the check box glyph. -->
-    <Style Selector="Button.primary.white TextBlock">
+    <!-- Label and icon stay white on a filled (primary or danger) button in both themes,
+         like the check box glyph. -->
+    <Style Selector="Button.white TextBlock">
         <Setter Property="Foreground" Value="#FFFFFF" />
     </Style>
 
-    <Style Selector="Button.primary.white PathIcon">
+    <Style Selector="Button.white PathIcon">
         <Setter Property="Foreground" Value="#FFFFFF" />
     </Style>
 

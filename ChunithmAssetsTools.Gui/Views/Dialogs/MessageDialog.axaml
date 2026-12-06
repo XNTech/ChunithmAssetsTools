@@ -34,7 +34,7 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,22,0,0">
             <Button x:Name="CancelButton" Content="取消" MinWidth="88" />
-            <Button x:Name="OkButton" Content="确定" Classes="primary" MinWidth="88" />
+            <Button x:Name="OkButton" Content="确定" Classes="primary white" MinWidth="88" />
         </StackPanel>
     </Grid>
 </Window>
