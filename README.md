@@ -187,4 +187,4 @@ dotnet test ChunithmAssetsTools.Core.Tests -c Release
 
 ## License
 
-GPL-3.0，详见 [LICENSE](LICENSE)。
+MIT，详见 [LICENSE](LICENSE)。
