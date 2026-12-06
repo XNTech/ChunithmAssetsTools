@@ -62,7 +62,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public string AppTagline => "AFB / SVO 资源工具箱";
 
-    public string VersionText => "v2.0.2";
+    public string VersionText => "v2.0.4";
 
     public string ThemeToggleText => IsDarkTheme ? "切换到浅色主题" : "切换到深色主题";
 
