@@ -41,7 +41,7 @@ public partial class MainWindowViewModel : ViewModelBase
             new NavigationItem(extract, AppIcons.Extract),
             new NavigationItem(patch, AppIcons.Patch),
             new NavigationItem(analyze, AppIcons.Analyze),
-            new NavigationItem(about, AppIcons.About),
+            new NavigationItem(about, ResolveIcon("IconInfo", AppIcons.About)),
         ];
 
         CurrentPage = extract;
@@ -140,6 +140,18 @@ public partial class MainWindowViewModel : ViewModelBase
             CurrentPage = page;
             page.OnNavigatedTo();
         }
+    }
+
+    /// <summary>
+    /// Takes an icon from Assets/Icons.axaml when it is loaded, so items created in
+    /// code can use the same geometry as the views without duplicating the path data.
+    /// </summary>
+    private static Avalonia.Media.Geometry ResolveIcon(string resourceKey, Avalonia.Media.Geometry fallback)
+    {
+        return Application.Current?.TryGetResource(resourceKey, null, out var value) == true
+               && value is Avalonia.Media.Geometry geometry
+            ? geometry
+            : fallback;
     }
 
     [RelayCommand]

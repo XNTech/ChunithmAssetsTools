@@ -197,7 +197,7 @@
                                     Content="从备份恢复"
                                     Command="{Binding RestoreBackupCommand}"
                                     IsEnabled="{Binding CanRestore}" />
-                            <Button Classes="primary"
+                            <Button Classes="primary white"
                                     Command="{Binding PatchCommand}"
                                     IsEnabled="{Binding CanPatch}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">

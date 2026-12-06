@@ -140,7 +140,7 @@
             </Border>
 
             <Grid Grid.Row="2" Margin="0,12,0,12" ColumnDefinitions="Auto,Auto,*,Auto">
-                <Button Classes="primary" Command="{Binding StartExtractCommand}" IsEnabled="{Binding CanStart}">
+                <Button Classes="primary white" Command="{Binding StartExtractCommand}" IsEnabled="{Binding CanStart}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <PathIcon Width="15" Height="15" Data="{StaticResource IconExtract}" />
                         <TextBlock Text="开始提取" />

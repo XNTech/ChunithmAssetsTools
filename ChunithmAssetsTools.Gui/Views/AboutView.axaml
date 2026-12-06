@@ -25,10 +25,11 @@
                                    Classes="muted"
                                    FontSize="12"
                                    TextWrapping="Wrap"
-                                   MaxWidth="660" />
+                                   MaxWidth="660"
+                                   HorizontalAlignment="Left" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Spacing="7" VerticalAlignment="Center">
-                        <Button Classes="primary"
+                        <Button Classes="primary white"
                                 Content="打开项目主页"
                                 Click="OnOpenProject" />
                         <Button Classes="ghost"
