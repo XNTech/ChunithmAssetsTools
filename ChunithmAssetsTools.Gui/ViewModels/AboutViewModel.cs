@@ -8,13 +8,13 @@ public sealed class AboutViewModel : PageViewModelBase
 
     public override string Subtitle => "Chunithm Assets Tools · 跨平台 AFB / SVO 纹理工具箱";
 
-    public string Version => "2.0.0";
+    public string Version => "2.0.2";
 
     public string CoreVersion => "1.0.0";
 
     public string LogPath => AppLog.LogPath;
 
-    public string ProjectUrl => "https://github.com/ChilorXN/ChunithmAssetsTools";
+    public string ProjectUrl => "https://github.com/XNTech/ChunithmAssetsTools";
 
     public string ToolkitDescription =>
         "本工具用于提取、替换和统计 Chunithm 资源文件（.afb / .svo）中的 DDS 纹理。"

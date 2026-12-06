@@ -27,7 +27,7 @@
                                     Orientation="Horizontal"
                                     Spacing="8"
                                     VerticalAlignment="Center">
-                            <Border Classes="softSuccess" Padding="8,3" IsVisible="{Binding HasBackup}">
+                            <Border Classes="softSuccess" Padding="8,8" IsVisible="{Binding HasBackup}">
                                 <TextBlock Text="已有备份" FontSize="10" Classes="success" />
                             </Border>
                             <Button Classes="small ghost"
