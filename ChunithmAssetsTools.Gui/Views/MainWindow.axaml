@@ -161,7 +161,7 @@
                 Grid.Column="1"
                 Grid.Row="1"
                 Grid.RowSpan="2"
-                Margin="24,4,24,16"
+                Margin="24,4,24,40"
                 Background="{DynamicResource OverlayBrush}"
                 BorderBrush="{DynamicResource AccentBrush}"
                 BorderThickness="2"
