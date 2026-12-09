@@ -86,7 +86,7 @@
             <Border Classes="card">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <PathIcon Width="16" Height="16" Data="{StaticResource IconAnalyze}" Foreground="{DynamicResource AccentBrush}" />
+                        <PathIcon Width="16" Height="16" Data="{StaticResource IconConsole}" Foreground="{DynamicResource AccentBrush}" />
                         <TextBlock Text="命令行工具" Classes="h3" />
                     </StackPanel>
                     <TextBlock Text="GUI 与原有 CLI 共享 ChunithmAssetsTools.Core 的解析和修补实现，两个入口产生的结果一致。"
