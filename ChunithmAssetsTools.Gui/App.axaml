@@ -108,8 +108,8 @@
                 <ResourceInclude Source="avares://ChunithmAssetsTools.Gui/Assets/Icons.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <FontFamily x:Key="AppFont">avares://Avalonia.Fonts.Inter/Assets#Inter, Microsoft YaHei UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif</FontFamily>
-            <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Menlo, monospace</FontFamily>
+            <FontFamily x:Key="AppFont">fonts:Inter#Inter, Microsoft YaHei UI, Microsoft YaHei, PingFang SC, fonts:ChunithmAssetsTools#Noto Sans CJK SC, sans-serif</FontFamily>
+            <FontFamily x:Key="MonoFont">fonts:ChunithmAssetsTools#Cascadia Mono, Microsoft YaHei UI, Microsoft YaHei, PingFang SC, fonts:ChunithmAssetsTools#Noto Sans CJK SC, monospace</FontFamily>
 
             <!-- A lightweight button template so hover/pressed colors are fully
                  controlled by our theme instead of the Fluent overlay brushes. -->

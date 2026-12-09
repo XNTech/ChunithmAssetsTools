@@ -165,6 +165,19 @@ dotnet test ChunithmAssetsTools.Core.Tests -c Release
 - DDS 分析、CSV 格式与 BOM
 - BC1 / BC2 / BC3 / BC4 / BC5、DX10 及未压缩格式预览解码
 
+## 字体
+
+GUI 内置以下字体：
+
+| 字体 | 用途 | 上游仓库 | 许可证 |
+| --- | --- | --- | --- |
+| Inter | 拉丁主字体 | [rsms/inter](https://github.com/rsms/inter) | OFL-1.1 |
+| Cascadia Mono | 日志时间、路径、偏移量等等宽文本 | [microsoft/cascadia-code](https://github.com/microsoft/cascadia-code) | OFL-1.1 |
+| Noto Sans CJK SC | 中文及其他 CJK 字符 | [notofonts/noto-cjk](https://github.com/notofonts/noto-cjk) | OFL-1.1 |
+
+字体文件位于 `ChunithmAssetsTools.Gui/Assets/Fonts/`，通过 `EmbeddedFontCollection` 加载；`Inter` 由 `Avalonia.Fonts.Inter` NuGet 包提供。
+旧版本依赖系统 `Cascadia Mono` / `Consolas` / `Menlo`，在缺少这些字体的 Linux 系统上可能崩溃，现已修复。
+
 ## 实现说明
 
 - `.afb` / `.svo` 没有为每个 DDS 保存显式长度。扫描逻辑沿用原 CLI：以下一个 `DDS ` 魔数作为分界；AFB 的最后一个 DDS 以 `POF` 标记结束。

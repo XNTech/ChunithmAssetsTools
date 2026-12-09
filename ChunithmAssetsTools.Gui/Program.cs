@@ -17,5 +17,6 @@ internal static class Program
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
+            .ConfigureFonts(fontManager => fontManager.AddFontCollection(new GuiFontCollection()))
             .LogToTrace();
 }
