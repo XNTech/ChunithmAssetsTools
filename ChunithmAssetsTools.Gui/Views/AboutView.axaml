@@ -4,7 +4,7 @@
              x:Class="ChunithmAssetsTools.Gui.Views.AboutView"
              x:DataType="vm:AboutViewModel">
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="14" Margin="0,0,6,16">
+        <StackPanel Spacing="14" Margin="0,0,0,16">
             <!-- Hero -->
             <Border Classes="card" Padding="22">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="18">
