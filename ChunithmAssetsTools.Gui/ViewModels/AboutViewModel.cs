@@ -8,9 +8,9 @@ public sealed class AboutViewModel : PageViewModelBase
 
     public override string Subtitle => "Chunithm Assets Tools · 跨平台 AFB / SVO 纹理工具箱";
 
-    public string Version => "2.0.4";
+    public string Version => AppInfo.Version;
 
-    public string CoreVersion => "1.0.0";
+    public string CoreVersion => AppInfo.CoreVersion;
 
     public string LogPath => AppLog.LogPath;
 
